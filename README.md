@@ -6,6 +6,8 @@ A self-hosted web app that turns a source repository into a browsable wiki. It b
 
 This is an independent fork of [AsyncFuncAI/deepwiki-open](https://github.com/AsyncFuncAI/deepwiki-open). Upstream’s README now promotes the separate Grok Wiki download, while its open-source repository continues to receive fixes and ships a Kubernetes chart. This fork focuses on the self-hosted browser app and Docker Compose. It neither downloads nor requires Grok Wiki, and the upstream Helm chart is not included here.
 
+I maintain this fork primarily for my own use, with substantial help from AI. I share it in the hope it may be useful to others; feedback is welcome.
+
 **Contents:** [What this fork adds](#what-this-fork-adds) | [Run locally with Docker](#run-locally-with-docker) | [Before exposing it outside your machine](#before-exposing-it-outside-your-machine) | [Development](#development) | [Licence](#licence)
 
 ## What this fork adds
@@ -48,4 +50,4 @@ Contributions and bug reports for this fork are welcome in this repository. Plea
 
 ## Licence
 
-The project retains its upstream [MIT licence](LICENSE).
+The project retains its upstream [MIT licence](LICENSE) and original copyright notice: Copyright (c) 2024 Sheing Ng. Original project: [AsyncFuncAI/deepwiki-open](https://github.com/AsyncFuncAI/deepwiki-open). Credit belongs to the original authors and contributors; fork-specific maintenance does not change that attribution. Third-party dependencies retain their respective licences.
