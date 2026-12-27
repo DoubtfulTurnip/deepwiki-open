@@ -8,7 +8,7 @@ This is an independent fork of [AsyncFuncAI/deepwiki-open](https://github.com/As
 
 I maintain this fork primarily for my own use, with substantial help from AI. I share it in the hope it may be useful to others; feedback is welcome.
 
-**Contents:** [What this fork adds](#what-this-fork-adds) | [Run locally with Docker](#run-locally-with-docker) | [Before exposing it outside your machine](#before-exposing-it-outside-your-machine) | [Development](#development) | [Licence](#licence)
+**Contents:** [What this fork adds](#what-this-fork-adds) | [Run locally with Docker](#run-locally-with-docker) | [Before exposing it outside your machine](#before-exposing-it-outside-your-machine) | [Development](#development) | [Licence](#licence) | [Versioned downloads](#versioned-downloads)
 
 ## What this fork adds
 
@@ -51,3 +51,7 @@ Contributions and bug reports for this fork are welcome in this repository. Plea
 ## Licence
 
 The project retains its upstream [MIT licence](LICENSE) and original copyright notice: Copyright (c) 2024 Sheing Ng. Original project: [AsyncFuncAI/deepwiki-open](https://github.com/AsyncFuncAI/deepwiki-open). Credit belongs to the original authors and contributors; fork-specific maintenance does not change that attribution. Third-party dependencies retain their respective licences.
+
+## Versioned downloads
+
+A maintainer can tag a reviewed default-branch revision using `vMAJOR.MINOR.PATCH`. The existing container workflow verifies the tag, builds and smoke-tests the Linux amd64 image, publishes an immutable version tag and records its exact digest in [GitHub Releases](https://github.com/DoubtfulTurnip/deepwiki-open/releases). Untagged manual builds remain available as revision tags. Use the release's digest for repeatable deployments; source archives are attached by GitHub.
