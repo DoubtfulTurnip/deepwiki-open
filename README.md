@@ -1,8 +1,12 @@
 # DeepWiki Open
 
+[![Workflow status](https://github.com/DoubtfulTurnip/deepwiki-open/actions/workflows/publish-image.yml/badge.svg?branch=main)](https://github.com/DoubtfulTurnip/deepwiki-open/actions/workflows/publish-image.yml) [![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
 A self-hosted web app that turns a source repository into a browsable wiki. It builds a retrieval index, generates documentation and Mermaid diagrams, and lets you ask questions about the indexed code. It supports GitHub, GitLab, Bitbucket and local repositories.
 
 This is an independent fork of [AsyncFuncAI/deepwiki-open](https://github.com/AsyncFuncAI/deepwiki-open). Upstream’s README now promotes the separate Grok Wiki download, while its open-source repository continues to receive fixes and ships a Kubernetes chart. This fork focuses on the self-hosted browser app and Docker Compose. It neither downloads nor requires Grok Wiki, and the upstream Helm chart is not included here.
+
+**Contents:** [What this fork adds](#what-this-fork-adds) | [Run locally with Docker](#run-locally-with-docker) | [Before exposing it outside your machine](#before-exposing-it-outside-your-machine) | [Development](#development) | [Licence](#licence)
 
 ## What this fork adds
 
@@ -30,7 +34,7 @@ docker compose up -d --build
 
 Open [the web UI](http://localhost:3000) and add a repository. The backend health check is [http://localhost:8001/health](http://localhost:8001/health). The standard Compose setup keeps indexed repositories, generated wikis and collections under `~/.adalflow`.
 
-Alternatively, pull an already published Linux amd64 image from the [GitHub Container Registry package](https://github.com/DoubtfulTurnip/deepwiki-open-public/pkgs/container/deepwiki-open-public). Use the version’s full digest for a repeatable deployment. The included Compose file builds from source; if you use the package instead, substitute the image in your own Compose file and keep a persistent mount at `/root/.adalflow`.
+Alternatively, pull an already published Linux amd64 image from the [GitHub Container Registry package](https://github.com/users/DoubtfulTurnip/packages/container/package/deepwiki-open-public). Use the version’s full digest for a repeatable deployment. The included Compose file builds from source; if you use the package instead, substitute the image in your own Compose file and keep a persistent mount at `/root/.adalflow`.
 
 ## Before exposing it outside your machine
 
@@ -40,4 +44,8 @@ The example Compose file publishes both ports on the Docker host. Keep them on a
 
 The web app is in `src/` and the Python API in `api/`. Run `npm ci --legacy-peer-deps` and `npm run test:frontend` for the frontend tests. See the [API setup](api/README.md) and [test guide](tests/README.md) for Python dependencies and tests.
 
-Contributions and bug reports for this fork are welcome in this repository. The project retains its upstream [MIT licence](LICENSE).
+Contributions and bug reports for this fork are welcome in this repository. Please redact repository credentials and private code from reports.
+
+## Licence
+
+The project retains its upstream [MIT licence](LICENSE).
