@@ -1,15 +1,19 @@
 name: Publish DeepWiki Open image
 on:
   workflow_dispatch:
+  push:
+    tags: ["v*"]
 permissions: {}
 concurrency:
   group: deepwiki-open-public-image
   cancel-in-progress: false
 jobs:
   publish:
-    if: github.repository == 'DoubtfulTurnip/deepwiki-open-public' && github.ref == 'refs/heads/main'
+    if: github.repository == 'DoubtfulTurnip/deepwiki-open' && (github.ref == 'refs/heads/main' || (github.ref_type == 'tag' && startsWith(github.ref_name, 'v')))
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    outputs:
+      digest: ${{ steps.push.outputs.digest }}
     permissions:
       contents: read
       packages: write
@@ -19,7 +23,16 @@ jobs:
       - name: Check out public source
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
+          fetch-depth: 0
           persist-credentials: false
+      - name: Verify release tag belongs to the default branch
+        if: github.ref_type == 'tag'
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF_NAME" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
+          git merge-base --is-ancestor HEAD "refs/remotes/origin/$DEFAULT_BRANCH"
       - name: Build amd64 image from public checkout
         shell: bash
         run: |
@@ -52,6 +65,7 @@ jobs:
           docker logs --tail 15 "$id" >&2
           exit 1
       - name: Push the tested image to GHCR
+        id: push
         shell: bash
         env:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -67,4 +81,35 @@ jobs:
           digest="$(sed -nE 's/.*digest: (sha256:[a-f0-9]{64}).*/\1/p' "$RUNNER_TEMP/deepwiki-push.log" | tail -n1)"
           test -n "$digest"
           docker buildx imagetools inspect "$IMAGE@$digest"
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            version="${GITHUB_REF_NAME#v}"
+            existing="$(docker buildx imagetools inspect "$IMAGE:$version" --format '{{.Manifest.Digest}}' 2>/dev/null || true)"
+            if [[ -n "$existing" ]]; then
+              test "$existing" = "$digest"
+            else
+              docker buildx imagetools create --prefer-index=false --tag "$IMAGE:$version" "$IMAGE@$digest"
+            fi
+            test "$(docker buildx imagetools inspect "$IMAGE:$version" --format '{{.Manifest.Digest}}')" = "$digest"
+          fi
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
           printf 'Published immutable image: \x60%s@%s\x60\n' "$IMAGE" "$digest" >> "$GITHUB_STEP_SUMMARY"
+
+  record-release:
+    needs: publish
+    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Record verified image digest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DIGEST: ${{ needs.publish.outputs.digest }}
+        run: |
+          set -euo pipefail
+          [[ "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            exit 0
+          fi
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes --notes "Container: ghcr.io/doubtfulturnip/deepwiki-open-public@$DIGEST"
